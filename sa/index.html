@@ -514,54 +514,49 @@
 
       <section id="projects">
         <div class="section-head">
-          <div><div class="kicker">03 / Personal projects</div><h2>Products I design and build</h2></div>
-          <p class="section-intro">Independent projects where I apply product thinking, architecture, and hands-on AI-assisted engineering. Private repositories are identified as such.</p>
+          <div><div class="kicker">03 / Personal projects</div><h2>Selected Projects</h2></div>
+          <p class="section-intro">A selection of products I’m building across enterprise SaaS, fitness, developer tools, and AI workflows.</p>
         </div>
 
         <div class="project-grid">
           <article class="project-card">
             <div class="project-top"><span class="project-type">Enterprise platform</span><span class="project-status">In active development</span></div>
             <h3>Modular Business Platform · Task Manager</h3>
-            <p class="problem">A modular-monolith business platform designed to host multiple business modules, starting with a configurable task-management system inspired by Jira and Linear.</p>
+            <p class="problem">An on-premise-ready modular platform, starting with a configurable task manager inspired by Jira and Linear.</p>
             <ul class="project-points">
-              <li>Designed a platform core shared by future business modules: identity, organization tenancy, memberships, teams, invitations, namespaced roles and permissions, and centralized authorization.</li>
-              <li>Implemented the Task Manager domain across projects, task types, custom fields, labels, task relationships, comments, attachments, configurable workflows and transitions, Kanban boards, saved views, search, reports, and PDF/XLSX exports.</li>
-              <li>Built backend-enforced organization- and project-level access control, session-based authentication, TOTP two-factor authentication, and OIDC login with a local Keycloak identity provider.</li>
-              <li>Set up reproducible local development with Docker Compose, PostgreSQL, and Mailpit; kept deployment boundaries suitable for a later single-server on-premise installation without introducing microservices.</li>
+              <li>Designed shared platform services for identity, organizations, teams, roles, and permissions.</li>
+              <li>Built task management with custom workflows and fields, Kanban, comments, attachments, search, and reports.</li>
+              <li>Implemented session authentication, TOTP, OIDC/Keycloak, and Docker-based local deployment.</li>
             </ul>
-            <div class="project-tags"><span>Next.js</span><span>React</span><span>TypeScript</span><span>NestJS</span><span>Fastify</span><span>PostgreSQL</span><span>Prisma</span><span>Keycloak / OIDC</span><span>Docker</span><span>Turborepo</span></div>
-            <div class="project-links"><span class="private-note">Private repository · architecture and implementation available for discussion</span></div>
+            <div class="project-tags"><span>Next.js</span><span>TypeScript</span><span>NestJS</span><span>PostgreSQL</span><span>Prisma</span><span>Docker</span></div>
+            <div class="project-links"><span class="private-note">Private repository · details available on request</span></div>
           </article>
 
           <article class="project-card">
             <div class="project-top"><span class="project-type">Fitness SaaS</span><span class="project-status">In development</span></div>
             <h3>SPOTR · Athlete & Coach Platform</h3>
-            <p class="problem">A fitness platform with a native mobile experience for athletes and a web workspace for trainers, built around one user identity and optional trainer functionality.</p>
+            <p class="problem">A fitness platform with a native app for athletes and a web workspace for coaches.</p>
             <ul class="project-points">
-              <li>Designed and implemented a modular product foundation with native Expo/React Native and Next.js clients, shared TypeScript domain/API/validation packages, and a single athlete identity that can also hold trainer entitlements.</li>
-              <li>Built the training lifecycle across exercise catalogues, versioned plans, trainer assignments, calendar scheduling, workout execution, corrections, history, and progress using PostgreSQL RPC functions, row-level security, and audit events.</li>
-              <li>Implemented nutrition and hydration workflows: personal and trainer-assigned plans, food search and custom foods, meal journals, hydration plans, and drink logs.</li>
-              <li>Developed a Gemini-backed food-photo analysis flow that returns schema-validated ingredient and weight estimates as an editable draft; users review and confirm the result before it becomes a logged meal.</li>
-              <li>Added offline-aware workout execution with SQLite persistence, an ordered sync outbox, retry handling, and idempotent corrections.</li>
-              <li>Developed a Matrix-based end-to-end encrypted messaging sidecar, keeping message content outside the core application database.</li>
+              <li>Built the training lifecycle: plans, assignments, scheduling, workout logging, history, and progress.</li>
+              <li>Added nutrition and hydration tracking, AI-assisted food logging, and offline workout sync.</li>
+              <li>Developed end-to-end encrypted messaging as a separate service.</li>
             </ul>
-            <div class="project-tags"><span>Expo</span><span>React Native</span><span>Next.js</span><span>TypeScript</span><span>Supabase</span><span>PostgreSQL</span><span>RLS</span><span>Zod</span><span>TanStack Query</span><span>SQLite</span><span>Gemini</span><span>Matrix E2EE</span></div>
-            <div class="project-links"><span class="private-note">Private repository · product and technical overview available on request</span></div>
+            <div class="project-tags"><span>Expo</span><span>React Native</span><span>Next.js</span><span>TypeScript</span><span>Supabase</span><span>PostgreSQL</span><span>SQLite</span><span>Gemini</span></div>
+            <div class="project-links"><span class="private-note">Private repository · overview available on request</span></div>
           </article>
 
           <article class="project-card">
             <div class="project-top"><span class="project-type">Developer tooling</span><span class="project-status">Personal product</span></div>
-            <h3>CryptoForge · Exchange API Explorer & Go Adapter Generator</h3>
-            <p class="problem">A macOS developer tool intended to simplify connectivity to multiple cryptocurrency exchanges through a unified API exploration environment and automated Go adapter generation.</p>
+            <h3>CryptoForge · Exchange API Explorer</h3>
+            <p class="problem">A macOS tool for exploring crypto exchange APIs and generating typed Go adapters.</p>
             <ul class="project-points">
-              <li>Designed a unified specification model for exchange endpoints, authentication patterns, and response structures.</li>
-              <li>Developed a generator concept based on an intermediate representation (IR), validation, and code emitters for typed Go clients and adapters.</li>
-              <li>Focused on exchange-aware authentication, HMAC signing, credential security through macOS Keychain, and a developer-focused request/response workflow.</li>
-              <li>Documented support for Binance, Bybit, OKX, Kraken, Gemini, and Poloniex.</li>
+              <li>Designed a unified API specification and code-generation pipeline.</li>
+              <li>Includes exchange authentication, HMAC signing, and secure credential storage.</li>
+              <li>Targets Binance, Bybit, OKX, Kraken, Gemini, and Poloniex.</li>
             </ul>
-            <div class="project-tags"><span>Swift</span><span>SwiftUI</span><span>Go</span><span>REST APIs</span><span>HMAC</span><span>Keychain</span><span>React</span><span>TypeScript</span><span>Monaco</span></div>
+            <div class="project-tags"><span>SwiftUI</span><span>Swift</span><span>Go</span><span>REST APIs</span><span>HMAC</span></div>
             <div class="project-links">
-              <a href="https://github.com/DelaiKus/crypto-forge" target="_blank" rel="noopener noreferrer">GitHub project overview ↗</a>
+              <a href="https://github.com/DelaiKus/crypto-forge" target="_blank" rel="noopener noreferrer">GitHub overview ↗</a>
               <a href="https://drive.google.com/file/d/1lxX1CcM74UWgTPlEe8LTHP5Saig6_rg-/view?usp=sharing" target="_blank" rel="noopener noreferrer">MVP demo ↗</a>
             </div>
           </article>
@@ -569,15 +564,14 @@
           <article class="project-card">
             <div class="project-top"><span class="project-type">AI developer tooling</span><span class="project-status">Personal utility</span></div>
             <h3>Cursor ↔ Telegram Bridge</h3>
-            <p class="problem">A two-way bridge that allows Cursor agent sessions to be monitored and continued from Telegram, including routing replies back to the correct local workspace session.</p>
+            <p class="problem">A bridge for monitoring Cursor coding agents and replying to them from Telegram.</p>
             <ul class="project-points">
-              <li>Forwards agent completion notifications, response text, and changed-file context from Cursor stop hooks to Telegram.</li>
-              <li>Routes Telegram reply-to messages to the matching Cursor SDK session, keeping separate IDE conversations isolated.</li>
-              <li>Supports forwarding queued replies back into the matching Composer conversation through a follow-up hook.</li>
-              <li>Includes session state management, cancellation and workspace commands, plus a macOS launchd service for background operation.</li>
+              <li>Forwards agent results and changed-file context to Telegram.</li>
+              <li>Routes replies to the correct Cursor session and workspace.</li>
+              <li>Includes session controls and a macOS background service.</li>
             </ul>
-            <div class="project-tags"><span>TypeScript</span><span>Node.js</span><span>Cursor SDK</span><span>Telegram Bot API</span><span>macOS</span><span>Agent Workflows</span></div>
-            <div class="project-links"><span class="private-note">Private repository · implementation available for discussion</span></div>
+            <div class="project-tags"><span>TypeScript</span><span>Node.js</span><span>Cursor SDK</span><span>Telegram API</span></div>
+            <div class="project-links"><span class="private-note">Private repository · details available on request</span></div>
           </article>
         </div>
       </section>
