@@ -183,6 +183,40 @@
     .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .footer-row p { margin: 5px 0 0; color: var(--subtle); font-size: 12px; }
     .contact-links { display: flex; flex-wrap: wrap; gap: 15px; font-size: 12px; font-weight: 700; }
+
+    .research-card {
+      margin-top: 15px; padding: 25px; border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(20, 32, 51, .92), rgba(16, 24, 39, .82));
+    }
+    .research-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 18px; margin-bottom: 18px;
+    }
+    .research-header h3 { margin: 6px 0 4px; font-size: 19px; }
+    .research-institute { color: var(--muted); font-size: 12px; }
+    .research-badge {
+      flex: 0 0 auto; padding: 6px 10px; border: 1px solid rgba(103, 215, 176, .24);
+      border-radius: 999px; background: rgba(103, 215, 176, .07);
+      color: #9ce8ca; font-size: 10px; font-weight: 800; letter-spacing: .05em;
+    }
+    .research-columns { display: grid; grid-template-columns: 1.05fr .95fr; gap: 25px; }
+    .research-copy p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .research-copy p:last-child { margin-bottom: 0; }
+    .research-copy strong { color: var(--text); }
+    .research-publications > strong { display: block; margin-bottom: 8px; font-size: 12px; }
+    .publication {
+      display: block; padding: 12px 0; border-top: 1px solid var(--line);
+    }
+    .publication span { display: block; margin-bottom: 4px; color: var(--subtle); font-size: 10px; }
+    .publication strong { display: block; color: #b8e7ff; font-size: 12px; line-height: 1.5; }
+    .publication:hover strong { color: #fff; }
+    .research-note {
+      margin-top: 20px; padding: 13px 15px; border-left: 2px solid var(--green);
+      border-radius: 0 10px 10px 0; background: rgba(103, 215, 176, .055);
+      color: #c3d6d4; font-size: 12px;
+    }
+
     @media (max-width: 820px) {
       .hero-grid { grid-template-columns: 1fr; gap: 26px; }
       .hero { padding-top: 60px; }
@@ -490,7 +524,7 @@
 
       <section id="education">
         <div class="section-head">
-          <div><div class="kicker">06 / Education & Sertification</div><h2>Academic background</h2></div>
+          <div><div class="kicker">06 / Education & Research</div><h2>Academic background</h2></div>
         </div>
         <div class="bottom-grid">
           <div class="education-card">
@@ -509,6 +543,59 @@
             <div class="credential"><div><strong>Model Context Protocol</strong><span>Anthropic · February 2026</span></div></div>
             <div class="credential"><div><strong>AWS Cloud Practitioner Essentials</strong><span>AWS training · January 2026</span></div></div>
             <div class="credential"><div><strong>REST APIs</strong><span>LinkedIn Learning · January 2026</span></div></div>
+          </div>
+        </div>
+
+        <div class="research-card">
+          <div class="research-header">
+            <div>
+              <div class="kicker">Research experience</div>
+              <h3>Junior Researcher · Experimental Physics</h3>
+              <div class="research-institute">Kotelnikov Institute of Radio Engineering and Electronics · Russian Academy of Sciences</div>
+            </div>
+            <span class="research-badge">Functional materials · Green cooling</span>
+          </div>
+
+          <div class="research-columns">
+            <div class="research-copy">
+              <p>
+                Before moving into IT, I worked as a <strong>Junior Researcher</strong> at the Kotelnikov Institute
+                of Radio Engineering and Electronics of the Russian Academy of Sciences. My research focused on
+                the <strong>elastocaloric effect</strong> in functional materials, including rapidly quenched
+                Ti₂NiCu shape-memory alloy ribbons.
+              </p>
+              <p>
+                The elastocaloric effect is a change in a material’s temperature when mechanical stress is applied
+                or released. It is being studied as the basis for <strong>solid-state cooling</strong> — a potential
+                alternative to conventional vapor-compression refrigeration. This places the research within the
+                wider field of sustainable energy technologies and green cooling, with the longer-term potential
+                to reduce reliance on refrigerants with high global-warming potential.
+              </p>
+              <p>
+                I contributed to experimental studies of the material under cyclic mechanical loading, investigating
+                its thermal response and behaviour across different operating conditions. I also presented research
+                findings at scientific conferences and co-authored peer-reviewed journal publications.
+              </p>
+            </div>
+
+            <div class="research-publications">
+              <strong>Selected peer-reviewed publications</strong>
+              <a class="publication" href="https://link.springer.com/article/10.3103/S1062873817110090" target="_blank" rel="noopener noreferrer">
+                <span>2017 · Bulletin of the Russian Academy of Sciences: Physics · Vol. 81 · pp. 1374–1376</span>
+                <strong>Studying the elastocaloric effect in a fast-quenched Ti₂NiCu ribbon with the shape memory effect ↗</strong>
+              </a>
+              <a class="publication" href="https://link.springer.com/article/10.1134/S1063783420060189" target="_blank" rel="noopener noreferrer">
+                <span>2020 · Physics of the Solid State · Vol. 62 · pp. 972–975</span>
+                <strong>Elastocaloric effect in a rapidly quenched Ti₂NiCu alloy at a periodic action of a stretching force at frequencies to 50 Hz ↗</strong>
+              </a>
+            </div>
+          </div>
+
+          <div class="research-note">
+            <strong>How this shaped my work:</strong> scientific research taught me to approach complex problems
+            through hypotheses, controlled experimentation, quantitative analysis, and evidence-based conclusions.
+            It also trained me to work systematically when outcomes are uncertain, challenge assumptions, and explain
+            complex technical findings clearly — habits I continue to apply in systems analysis and product development.
           </div>
         </div>
       </section>
