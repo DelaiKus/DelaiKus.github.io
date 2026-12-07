@@ -110,58 +110,64 @@ async function collect(request, env, cors) {
 }
 
 async function getSummary(env, days) {
-  const base = "FROM analytics_events WHERE occurred_at >= unixepoch('now', '-' || ? || ' days')";
-  const query = (select, suffix = "") => env.DB.prepare(select + " " + base + suffix).bind(days);
+  const cutoff = Math.floor(Date.now() / 1000) - days * 24 * 60 * 60;
+  const base = "FROM analytics_events WHERE occurred_at >= ?";
+  const query = (select, suffix = "") =>
+    env.DB.prepare(select + " " + base + suffix).bind(cutoff);
+  const observe = (label, promise) => promise.catch(error => {
+    console.error("[portfolio-analytics] SQL query failed:", label, error);
+    throw error;
+  });
 
   const [
     totals, locations, sources, pages, sections, links, networks, daily, recent
   ] = await Promise.all([
-    query(
+    observe("totals", query(
       "SELECT COUNT(*) AS total_events, " +
-      "SUM(CASE WHEN event_type = 'page_view' THEN 1 ELSE 0 END) AS page_views, " +
-      "SUM(CASE WHEN event_type = 'section_view' THEN 1 ELSE 0 END) AS section_views, " +
-      "SUM(CASE WHEN event_type = 'link_click' THEN 1 ELSE 0 END) AS link_clicks"
-    ).first(),
-    query(
+      "COALESCE(SUM(CASE WHEN event_type = 'page_view' THEN 1 ELSE 0 END), 0) AS page_views, " +
+      "COALESCE(SUM(CASE WHEN event_type = 'section_view' THEN 1 ELSE 0 END), 0) AS section_views, " +
+      "COALESCE(SUM(CASE WHEN event_type = 'link_click' THEN 1 ELSE 0 END), 0) AS link_clicks"
+    ).first()),
+    observe("locations", query(
       "SELECT country, region, city, COUNT(*) AS events " +
       "GROUP BY country, region, city ORDER BY events DESC LIMIT 20"
-    ).all(),
-    query(
+    ).all()),
+    observe("sources", query(
       "SELECT COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, ''), 'Direct') AS source, " +
       "COALESCE(NULLIF(utm_medium, ''), '') AS medium, " +
       "COALESCE(NULLIF(utm_campaign, ''), '') AS campaign, COUNT(*) AS events " +
       "AND event_type = 'page_view' GROUP BY source, medium, campaign " +
       "ORDER BY events DESC LIMIT 20"
-    ).all(),
-    query(
+    ).all()),
+    observe("pages", query(
       "SELECT page_path, COUNT(*) AS views " +
       "AND event_type = 'page_view' GROUP BY page_path ORDER BY views DESC LIMIT 20"
-    ).all(),
-    query(
+    ).all()),
+    observe("sections", query(
       "SELECT section_id, section_title, COUNT(*) AS views " +
       "AND event_type = 'section_view' GROUP BY section_id, section_title " +
       "ORDER BY views DESC LIMIT 20"
-    ).all(),
-    query(
+    ).all()),
+    observe("links", query(
       "SELECT link_kind, link_host, link_path, link_label, COUNT(*) AS clicks " +
       "AND event_type = 'link_click' " +
       "GROUP BY link_kind, link_host, link_path, link_label ORDER BY clicks DESC LIMIT 30"
-    ).all(),
-    query(
+    ).all()),
+    observe("networks", query(
       "SELECT asn, as_org, country, COUNT(*) AS events " +
       "AND asn IS NOT NULL GROUP BY asn, as_org, country ORDER BY events DESC LIMIT 20"
-    ).all(),
-    query(
+    ).all()),
+    observe("daily", query(
       "SELECT date(occurred_at, 'unixepoch') AS day, " +
       "SUM(CASE WHEN event_type = 'page_view' THEN 1 ELSE 0 END) AS page_views, " +
       "SUM(CASE WHEN event_type = 'link_click' THEN 1 ELSE 0 END) AS link_clicks " +
       "GROUP BY day ORDER BY day ASC"
-    ).all(),
-    query(
+    ).all()),
+    observe("recent", query(
       "SELECT datetime(occurred_at, 'unixepoch') AS at, event_type, page_path, " +
       "country, region, city, section_title, link_kind, link_host, link_path, link_label " +
       "ORDER BY occurred_at DESC LIMIT 50"
-    ).all()
+    ).all())
   ]);
 
   const rows = result => result && Array.isArray(result.results) ? result.results : [];
@@ -212,7 +218,8 @@ export default {
       const days = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
       try {
         return jsonResponse(await getSummary(env, days), 200, cors);
-      } catch {
+      } catch (error) {
+        console.error("[portfolio-analytics] Summary endpoint failed:", error);
         return jsonResponse({ error: "query_failed" }, 500, cors);
       }
     }
