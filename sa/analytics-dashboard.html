@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Portfolio Analytics · Serge Fedotov</title>
+  <style>
+    :root{color-scheme:light;--bg:#f3f6fb;--surface:#fff;--line:#dce4ee;--text:#192638;--muted:#607086;--accent:#176f9f}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,-apple-system,sans-serif}
+    .wrap{max-width:1180px;width:calc(100% - 36px);margin:0 auto}
+    header{padding:30px 0 20px}
+    h1{margin:0;font-size:29px;letter-spacing:-.04em}
+    header p{margin:5px 0;color:var(--muted)}
+    .toolbar,.panel,.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+    .toolbar{padding:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+    input,select,button{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+    input{min-width:250px;flex:1}
+    button{background:var(--accent);border-color:var(--accent);color:white;font-weight:700;cursor:pointer}
+    button.secondary{background:white;color:var(--text);border-color:var(--line)}
+    .status{color:var(--muted);font-size:12px}
+    .hidden{display:none!important}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+    .kpi{padding:16px}
+    .kpi span{display:block;color:var(--muted);font-size:12px}
+    .kpi strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:4px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+    .panel{padding:17px;min-width:0}
+    h2{font-size:15px;margin:0 0 12px}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #edf1f6;vertical-align:top}
+    th{color:var(--muted);font-weight:700;white-space:nowrap}
+    td{overflow-wrap:anywhere}
+    .empty{color:var(--muted);padding:14px 8px}
+    .note{color:var(--muted);font-size:12px;margin:18px 0 34px}
+    @media(max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+    @media(max-width:520px){.wrap{width:calc(100% - 22px)}.kpis{gap:8px}.kpi{padding:12px}.kpi strong{font-size:23px}input{min-width:100%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Portfolio Analytics</h1>
+      <p>Aggregate activity for delaikus.github.io/sa/ · no visitor profiles or persistent visitor IDs</p>
+    </header>
+
+    <form class="toolbar" id="login-form">
+      <input id="admin-token" type="password" autocomplete="current-password" placeholder="ADMIN_TOKEN" aria-label="Admin token" required>
+      <select id="range" aria-label="Date range">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+      <button type="submit">Load analytics</button>
+      <button type="button" class="secondary" id="refresh">Refresh</button>
+      <span class="status" id="status">Enter your dashboard token to view reports.</span>
+    </form>
+
+    <main id="dashboard" class="hidden">
+      <div class="kpis">
+        <div class="kpi"><span>Page views</span><strong id="page-views">0</strong></div>
+        <div class="kpi"><span>Section views</span><strong id="section-views">0</strong></div>
+        <div class="kpi"><span>Link clicks</span><strong id="link-clicks">0</strong></div>
+        <div class="kpi"><span>Total events</span><strong id="total-events">0</strong></div>
+      </div>
+
+      <div class="grid">
+        <section class="panel"><h2>Locations · city / region / country</h2><div class="table-wrap"><table id="locations"></table></div></section>
+        <section class="panel"><h2>Traffic sources</h2><div class="table-wrap"><table id="sources"></table></div></section>
+        <section class="panel"><h2>Most viewed pages</h2><div class="table-wrap"><table id="pages"></table></div></section>
+        <section class="panel"><h2>Sections viewed</h2><div class="table-wrap"><table id="sections"></table></div></section>
+        <section class="panel"><h2>Link clicks</h2><div class="table-wrap"><table id="links"></table></div></section>
+        <section class="panel"><h2>Network organizations · ASN</h2><div class="table-wrap"><table id="networks"></table></div></section>
+        <section class="panel"><h2>Daily activity</h2><div class="table-wrap"><table id="daily"></table></div></section>
+        <section class="panel"><h2>Recent events</h2><div class="table-wrap"><table id="recent"></table></div></section>
+      </div>
+    </main>
+
+    <p class="note">This dashboard shows aggregated event counts. A click means the link was clicked, not that the destination successfully loaded. Network organization identifies the ISP / ASN operator, not necessarily the visitor's employer. No raw IP address is stored. The admin token is kept in page memory only and is not saved by this page.</p>
+  </div>
+
+  <script>
+    // Replace YOUR-SUBDOMAIN after deploying the Cloudflare Worker.
+    const API_BASE = "https://portfolio-analytics.YOUR-SUBDOMAIN.workers.dev";
+    let adminToken = "";
+
+    const $ = id => document.getElementById(id);
+    const escapeHtml = value => String(value == null ? "—" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    function renderTable(id, headers, rows, keys) {
+      const table = $(id);
+      const head = "<thead><tr>" + headers.map(h => "<th>" + escapeHtml(h) + "</th>").join("") + "</tr></thead>";
+      const body = rows.length
+        ? "<tbody>" + rows.map(row => "<tr>" + keys.map(key => "<td>" + escapeHtml(row[key]) + "</td>").join("") + "</tr>").join("") + "</tbody>"
+        : '<tbody><tr><td class="empty" colspan="' + headers.length + '">No data yet</td></tr></tbody>';
+      table.innerHTML = head + body;
+    }
+
+    async function loadData() {
+      if (API_BASE.includes("YOUR-SUBDOMAIN")) {
+        $("status").textContent = "Set the Worker URL in analytics-dashboard.html first.";
+        return;
+      }
+      if (!adminToken) {
+        $("status").textContent = "Enter the admin token.";
+        return;
+      }
+
+      $("status").textContent = "Loading…";
+      try {
+        const response = await fetch(API_BASE + "/api/summary?days=" + $("range").value, {
+          headers: { "Authorization": "Bearer " + adminToken },
+          cache: "no-store"
+        });
+        if (response.status === 401) throw new Error("Invalid admin token.");
+        if (!response.ok) throw new Error("Analytics API returned HTTP " + response.status + ".");
+        const data = await response.json();
+
+        $("dashboard").classList.remove("hidden");
+        $("page-views").textContent = data.totals.page_views || 0;
+        $("section-views").textContent = data.totals.section_views || 0;
+        $("link-clicks").textContent = data.totals.link_clicks || 0;
+        $("total-events").textContent = data.totals.total_events || 0;
+
+        renderTable("locations", ["City", "Region", "Country", "Events"], data.locations, ["city", "region", "country", "events"]);
+        renderTable("sources", ["Source", "Medium", "Campaign", "Views"], data.sources, ["source", "medium", "campaign", "events"]);
+        renderTable("pages", ["Page", "Views"], data.pages, ["page_path", "views"]);
+        renderTable("sections", ["Section", "Views"], data.sections, ["section_title", "views"]);
+        renderTable("links", ["Type", "Destination", "Label", "Clicks"], data.links.map(x => ({
+          link_kind: x.link_kind,
+          destination: (x.link_host || "") + (x.link_path || ""),
+          link_label: x.link_label,
+          clicks: x.clicks
+        })), ["link_kind", "destination", "link_label", "clicks"]);
+        renderTable("networks", ["ASN", "Network organization", "Country", "Events"], data.networks, ["asn", "as_org", "country", "events"]);
+        renderTable("daily", ["Date (UTC)", "Page views", "Link clicks"], data.daily, ["day", "page_views", "link_clicks"]);
+        renderTable("recent", ["Time (UTC)", "Event", "Location", "Page / target", "Label"], data.recent.map(x => ({
+          at: x.at,
+          event_type: x.event_type,
+          location: [x.city, x.region, x.country].filter(Boolean).join(", "),
+          page_target: x.event_type === "link_click" ? [x.link_host, x.link_path].filter(Boolean).join("") : x.page_path,
+          link_label: x.link_label || x.section_title || ""
+        })), ["at", "event_type", "location", "page_target", "link_label"]);
+
+        $("status").textContent = "Updated · " + data.range_days + " days";
+      } catch (error) {
+        $("status").textContent = error.message || "Could not load analytics.";
+      }
+    }
+
+    $("login-form").addEventListener("submit", event => {
+      event.preventDefault();
+      adminToken = $("admin-token").value.trim();
+      loadData();
+    });
+    $("refresh").addEventListener("click", loadData);
+    $("range").addEventListener("change", loadData);
+  </script>
+</body>
+</html>
