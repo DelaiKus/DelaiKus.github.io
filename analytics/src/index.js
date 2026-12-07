@@ -129,7 +129,7 @@ async function getSummary(env, days) {
       "COALESCE(SUM(CASE WHEN event_type = 'link_click' THEN 1 ELSE 0 END), 0) AS link_clicks"
     ).first()),
     observe("locations", query(
-      "SELECT country, region, city, COUNT(*) AS events " +
+      "SELECT country, region, city, COUNT(*) AS events",
       "GROUP BY country, region, city ORDER BY events DESC LIMIT 20"
     ).all()),
     observe("sources", query(
