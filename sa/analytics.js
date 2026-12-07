@@ -2,7 +2,7 @@
   "use strict";
 
   // Replace YOUR-SUBDOMAIN after deploying the Cloudflare Worker.
-  const COLLECT_URL = "https://portfolio-analytics.YOUR-SUBDOMAIN.workers.dev/collect";
+  const COLLECT_URL = "https://portfolio-analytics.delaikus.workers.dev/collect";
   const BEACON_TOKEN = "398ec853226b4fb196411924008f6543";
   const CONSENT_KEY = "portfolio-analytics-consent";
 
