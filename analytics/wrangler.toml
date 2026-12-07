@@ -8,7 +8,7 @@ ALLOWED_ORIGIN = "https://delaikus.github.io"
 [[d1_databases]]
 binding = "DB"
 database_name = "portfolio-analytics"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "207b6038-f81b-4132-9a3d-af35d386c946"
 
 [triggers]
 crons = ["0 4 * * *"]
