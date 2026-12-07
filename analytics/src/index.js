@@ -160,12 +160,12 @@ async function getSummary(env, days) {
     observe("daily", query(
       "SELECT date(occurred_at, 'unixepoch') AS day, " +
       "SUM(CASE WHEN event_type = 'page_view' THEN 1 ELSE 0 END) AS page_views, " +
-      "SUM(CASE WHEN event_type = 'link_click' THEN 1 ELSE 0 END) AS link_clicks " +
+      "SUM(CASE WHEN event_type = 'link_click' THEN 1 ELSE 0 END) AS link_clicks",
       "GROUP BY day ORDER BY day ASC"
     ).all()),
     observe("recent", query(
       "SELECT datetime(occurred_at, 'unixepoch') AS at, event_type, page_path, " +
-      "country, region, city, section_title, link_kind, link_host, link_path, link_label " +
+      "country, region, city, section_title, link_kind, link_host, link_path, link_label",
       "ORDER BY occurred_at DESC LIMIT 50"
     ).all())
   ]);
