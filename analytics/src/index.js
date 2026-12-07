@@ -130,26 +130,26 @@ async function getSummary(env, days) {
       "SELECT COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, ''), 'Direct') AS source, " +
       "COALESCE(NULLIF(utm_medium, ''), '') AS medium, " +
       "COALESCE(NULLIF(utm_campaign, ''), '') AS campaign, COUNT(*) AS events " +
-      "WHERE event_type = 'page_view' GROUP BY source, medium, campaign " +
+      "AND event_type = 'page_view' GROUP BY source, medium, campaign " +
       "ORDER BY events DESC LIMIT 20"
     ).all(),
     query(
       "SELECT page_path, COUNT(*) AS views " +
-      "WHERE event_type = 'page_view' GROUP BY page_path ORDER BY views DESC LIMIT 20"
+      "AND event_type = 'page_view' GROUP BY page_path ORDER BY views DESC LIMIT 20"
     ).all(),
     query(
       "SELECT section_id, section_title, COUNT(*) AS views " +
-      "WHERE event_type = 'section_view' GROUP BY section_id, section_title " +
+      "AND event_type = 'section_view' GROUP BY section_id, section_title " +
       "ORDER BY views DESC LIMIT 20"
     ).all(),
     query(
       "SELECT link_kind, link_host, link_path, link_label, COUNT(*) AS clicks " +
-      "WHERE event_type = 'link_click' " +
+      "AND event_type = 'link_click' " +
       "GROUP BY link_kind, link_host, link_path, link_label ORDER BY clicks DESC LIMIT 30"
     ).all(),
     query(
       "SELECT asn, as_org, country, COUNT(*) AS events " +
-      "WHERE asn IS NOT NULL GROUP BY asn, as_org, country ORDER BY events DESC LIMIT 20"
+      "AND asn IS NOT NULL GROUP BY asn, as_org, country ORDER BY events DESC LIMIT 20"
     ).all(),
     query(
       "SELECT date(occurred_at, 'unixepoch') AS day, " +
