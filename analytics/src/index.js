@@ -135,26 +135,26 @@ async function getSummary(env, days) {
     observe("sources", query(
       "SELECT COALESCE(NULLIF(utm_source, ''), NULLIF(referrer_host, ''), 'Direct') AS source, " +
       "COALESCE(NULLIF(utm_medium, ''), '') AS medium, " +
-      "COALESCE(NULLIF(utm_campaign, ''), '') AS campaign, COUNT(*) AS events " +
+      "COALESCE(NULLIF(utm_campaign, ''), '') AS campaign, COUNT(*) AS events",
       "AND event_type = 'page_view' GROUP BY source, medium, campaign " +
       "ORDER BY events DESC LIMIT 20"
     ).all()),
     observe("pages", query(
-      "SELECT page_path, COUNT(*) AS views " +
+      "SELECT page_path, COUNT(*) AS views",
       "AND event_type = 'page_view' GROUP BY page_path ORDER BY views DESC LIMIT 20"
     ).all()),
     observe("sections", query(
-      "SELECT section_id, section_title, COUNT(*) AS views " +
+      "SELECT section_id, section_title, COUNT(*) AS views",
       "AND event_type = 'section_view' GROUP BY section_id, section_title " +
       "ORDER BY views DESC LIMIT 20"
     ).all()),
     observe("links", query(
-      "SELECT link_kind, link_host, link_path, link_label, COUNT(*) AS clicks " +
+      "SELECT link_kind, link_host, link_path, link_label, COUNT(*) AS clicks",
       "AND event_type = 'link_click' " +
       "GROUP BY link_kind, link_host, link_path, link_label ORDER BY clicks DESC LIMIT 30"
     ).all()),
     observe("networks", query(
-      "SELECT asn, as_org, country, COUNT(*) AS events " +
+      "SELECT asn, as_org, country, COUNT(*) AS events",
       "AND asn IS NOT NULL GROUP BY asn, as_org, country ORDER BY events DESC LIMIT 20"
     ).all()),
     observe("daily", query(
