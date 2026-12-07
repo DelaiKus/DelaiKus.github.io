@@ -164,10 +164,10 @@
         linkKind = "phone";
         linkHost = "tel";
         linkPath = null;
-      } else if (url.origin === window.location.origin) {
-        linkKind = "internal";
       } else if (/\.(pdf|docx?|xlsx?|pptx?|zip)$/i.test(url.pathname) || link.hasAttribute("download")) {
         linkKind = "file";
+      } else if (url.origin === window.location.origin) {
+        linkKind = "internal";
       }
 
       const label = (link.getAttribute("aria-label") || link.textContent || "Unlabelled link")
