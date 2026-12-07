@@ -97,9 +97,10 @@
     const body = JSON.stringify(payload);
 
     try {
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(COLLECT_URL, new Blob([body], { type: "text/plain;charset=UTF-8" }));
-      } else {
+      const queued = navigator.sendBeacon
+        ? navigator.sendBeacon(COLLECT_URL, new Blob([body], { type: "text/plain;charset=UTF-8" }))
+        : false;
+      if (!queued) {
         fetch(COLLECT_URL, {
           method: "POST",
           mode: "cors",
